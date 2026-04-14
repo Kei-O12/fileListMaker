@@ -12,58 +12,101 @@ type State struct {
 	inputPathEdit  *walk.LineEdit
 	outputPathEdit *walk.LineEdit
 	formatCombo    *walk.ComboBox
+	exportButton   *walk.PushButton
 }
 
 func Run() error {
 	state := &State{}
 
+	mainFont := Font{
+		Family:    "Meiryo UI",
+		PointSize: 12,
+	}
+
 	if _, err := (MainWindow{
 		AssignTo: &state.window,
 		Title:    "File List Maker",
-		MinSize:  Size{Width: 560, Height: 220},
-		Layout:   VBox{},
+		Size:     Size{Width: 760, Height: 320},
+		MinSize:  Size{Width: 760, Height: 320},
+		
+		Layout: VBox{
+			Margins: Margins{Left: 18, Top: 18, Right: 18, Bottom: 18},
+			Spacing: 14,
+		},
 		Children: []Widget{
+			Label{
+				Text: "指定したフォルダ直下のフォルダ名とファイル名を一覧化します。",
+				Font: mainFont,
+			},
+
 			Composite{
-				Layout: Grid{Columns: 3},
+				Layout: Grid{
+					Columns: 3,
+				},
 				Children: []Widget{
-					Label{Text: "A: 取得対象フォルダパス"},
+					Label{
+						Text: "入力元フォルダ",
+						Font: mainFont,
+					},
 					LineEdit{
 						AssignTo: &state.inputPathEdit,
-						ReadOnly: true,
+						Font:     mainFont,
 					},
 					PushButton{
 						Text: "参照...",
+						Font: mainFont,
 						OnClicked: func() {
 							state.pickFolder(state.inputPathEdit, "取得対象フォルダを選択")
 						},
 					},
-					Label{Text: "B: 出力先フォルダパス"},
+
+					Label{
+						Text: "出力先フォルダ",
+						Font: mainFont,
+					},
 					LineEdit{
 						AssignTo: &state.outputPathEdit,
-						ReadOnly: true,
+						Font:     mainFont,
 					},
 					PushButton{
 						Text: "参照...",
+						Font: mainFont,
 						OnClicked: func() {
 							state.pickFolder(state.outputPathEdit, "出力先フォルダを選択")
 						},
 					},
-					Label{Text: "C: 出力形式選択"},
+
+					Label{
+						Text: "出力形式",
+						Font: mainFont,
+					},
 					ComboBox{
 						AssignTo:     &state.formatCombo,
 						Model:        []string{"csv", "md"},
 						CurrentIndex: 0,
-					},
+						OnCurrentIndexChanged: func() {
+							// 確認用
+							// 必要なら一時的にメッセージで index を表示
+						},
+},
 					HSpacer{},
 				},
 			},
-			VSpacer{},
-			PushButton{
-				Text: "D: 出力",
-				OnClicked: func() {
-					if err := state.export(); err != nil {
-						showError(state.window, err)
-					}
+
+			Composite{
+				Layout: HBox{},
+				Children: []Widget{
+					HSpacer{},
+					PushButton{
+						AssignTo: &state.exportButton,
+						Text:     "リストを作成",
+						Font:     mainFont,
+						OnClicked: func() {
+							if err := state.export(); err != nil {
+								showError(state.window, err)
+							}
+						},
+					},
 				},
 			},
 		},

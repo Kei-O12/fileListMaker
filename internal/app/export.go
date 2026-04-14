@@ -7,20 +7,38 @@ import (
 	"path/filepath"
 	"strings"
 )
+func validateRequiredDirectory(path string, label string) error {
+	path = strings.TrimSpace(path)
+	if path == "" {
+		return fmt.Errorf("%sフォルダを指定してください。", label)
+	}
+
+	info, err := os.Stat(path)
+	if err != nil {
+		return fmt.Errorf("%sフォルダが見つかりません。", label)
+	}
+	if !info.IsDir() {
+		return fmt.Errorf("%sにはフォルダを指定してください。", label)
+	}
+	return nil
+}
 
 func (s *State) export() error {
 	inputDir := strings.TrimSpace(s.inputPathEdit.Text())
 	outputDir := strings.TrimSpace(s.outputPathEdit.Text())
-	format := selectedFormat(s.formatCombo.CurrentIndex())
+
+	formats := []string{"csv", "md"}
+		idx := s.formatCombo.CurrentIndex()
+		if idx < 0 || idx >= len(formats) {
+			return errors.New("出力形式は csv または md を選択してください。")
+		}
+		format := formats[idx]
 
 	if inputDir == "" {
 		return errors.New("取得対象フォルダを指定してください。")
 	}
 	if outputDir == "" {
 		return errors.New("出力先フォルダを指定してください。")
-	}
-	if format != "csv" && format != "md" {
-		return errors.New("出力形式は csv または md を選択してください。")
 	}
 
 	if err := validateDirectory(inputDir, "取得対象"); err != nil {
@@ -40,8 +58,7 @@ func (s *State) export() error {
 		if fileInfo.IsDir() {
 			return fmt.Errorf("出力先に同名のフォルダが存在します: %s", outputPath)
 		}
-		result := walkConfirmOverwrite(s.window, outputPath)
-		if !result {
+		if !walkConfirmOverwrite(s.window, outputPath) {
 			return nil
 		}
 	}

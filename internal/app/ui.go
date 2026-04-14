@@ -6,7 +6,7 @@ import (
 	"github.com/lxn/walk"
 )
 
-func (s *State) pickFolder(target *walk.LineEdit, title string) {
+func (s *State) pickFolderAndUpdate(target *walk.LineEdit, title string) {
 	dlg := new(walk.FileDialog)
 	dlg.Title = title
 
@@ -23,6 +23,22 @@ func (s *State) pickFolder(target *walk.LineEdit, title string) {
 	if ok {
 		target.SetText(dlg.FilePath)
 	}
+}
+
+func (s *State) pickFolder(target *walk.LineEdit, title string) {
+	dlg := new(walk.FileDialog)
+	dlg.Title = title
+
+	ok, err := dlg.ShowBrowseFolder(s.window)
+	if err != nil {
+		showError(s.window, err)
+		return
+	}
+	if !ok {
+		return
+	}
+
+	target.SetText(dlg.FilePath)
 }
 
 func showError(owner walk.Form, err error) {
